@@ -41,10 +41,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: FamilyTasksConfigEntry) 
     )
     entry.async_on_unload(household.notifier.async_start())
     entry.async_on_unload(household.watcher.async_start())
+    entry.async_on_unload(household.calendars.async_start())
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: FamilyTasksConfigEntry) -> bool:
     """Close the task database. The tasks are kept, even if the integration is removed."""
+    await entry.runtime_data.calendars.async_stop()
     await hass.async_add_executor_job(entry.runtime_data.engine.close)
     return True

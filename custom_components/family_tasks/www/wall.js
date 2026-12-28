@@ -4,7 +4,7 @@
 //
 // Settings, which can all be left out:
 //   title: Family tasks
-//   people: [person.sam, Robin]    Whose columns to show, instead of everyone with a task
+//   people: [person.sam, Robin]      Whose columns to show, instead of everyone with a task
 //
 // Anyone can walk past a wall, so it never shows private tasks, whoever is signed in there.
 

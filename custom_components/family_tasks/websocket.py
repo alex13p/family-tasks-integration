@@ -14,6 +14,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 
+from .calendars import async_choices
 from .engine import Actor
 from .fields import InvalidOperation
 from .household import (
@@ -47,6 +48,8 @@ def async_register(hass: HomeAssistant) -> None:
         ws_set_reminders,
         ws_test_reminder,
         ws_read,
+        ws_calendars,
+        ws_set_calendars,
     )
     for command in commands:
         websocket_api.async_register_command(hass, command)
@@ -265,3 +268,28 @@ async def ws_read(
     rooms = [{"id": area.id, "name": area.name} for area in ar.async_get(hass).async_list_areas()]
     context = Context(user_id=actor.user_id)
     return await async_read(hass, msg["text"], async_people(hass), rooms, context)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "family_tasks/calendars"})
+@websocket_api.require_admin
+@_answers
+async def ws_calendars(
+    hass: HomeAssistant, household: Household, actor: Actor, msg: dict[str, Any]
+) -> dict[str, Any]:
+    """Return the calendars that tasks can go into, and the one each person has."""
+    return {"calendars": async_choices(hass), "chosen": await household.calendars.async_chosen()}
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "family_tasks/set_calendars",
+        vol.Required("chosen"): {str: vol.All(str, vol.Length(min=1))},
+    }
+)
+@websocket_api.require_admin
+@_answers
+async def ws_set_calendars(
+    hass: HomeAssistant, household: Household, actor: Actor, msg: dict[str, Any]
+) -> None:
+    """Save the calendar that each person's tasks go into."""
+    await household.calendars.async_choose(msg["chosen"])

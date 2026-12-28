@@ -21,3 +21,10 @@ people: [person.sam, person.robin] # optional
 ```
 
 Private tasks are never shown on a wall screen.
+
+## Task calendars
+
+An administrator can give each person a calendar in the app's settings. Due dates and planned
+times are added there, and a change made in the calendar changes the task. Use calendars made
+only for tasks. It works with any calendar in Home Assistant that can add and delete entries,
+and never with somebody's main Google calendar.

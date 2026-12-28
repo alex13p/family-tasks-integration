@@ -12,6 +12,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
+from .calendars import Calendars
 from .const import DATABASE, DOMAIN, FOLDER, PHOTOS
 from .engine import Actor, TaskEngine
 from .notifier import Notifier
@@ -39,6 +40,7 @@ class Household:
         self.photos = PhotoFolder(folder / PHOTOS)
         self.notifier = Notifier(hass, self)
         self.watcher = Watcher(hass, self)
+        self.calendars = Calendars(hass, self)
         for photo_id in self.engine.tidy():
             self.photos.remove(photo_id)
 
