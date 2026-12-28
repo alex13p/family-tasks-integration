@@ -96,6 +96,7 @@ section { background: var(--card); border-radius: 2.8vh; overflow: hidden; displ
   flex-direction: column; min-height: 0; box-shadow: 0 1.2vh 3vh #1f1a2e14; }
 h2 { font-size: 1.25em; padding: .6em .8em; color: #1f1a2e; }
 h2 span { margin-left: auto; }
+h2 img { width: 1.7em; height: 1.7em; margin: -.3em 0; border-radius: 50%; object-fit: cover; }
 ul { list-style: none; margin: 0; padding: .3em .5em; overflow-y: auto; flex: 1; }
 li { padding: .2em 0; }
 li + li { border-top: 2px solid var(--soft); }
@@ -290,9 +291,10 @@ class FamilyTasksWall extends HTMLElement {
         // Without a choice, only people who have something to do. A person can be a login only.
         (wanted || this.#open().some(({ fields }) => fields.assignees.includes(id))),
     );
-    const columns = people.map(({ id, name }) => ({
+    const columns = people.map(({ id, name, picture }) => ({
       id,
       name,
+      picture: picture?.url,
       tint: TINTS[this.#info.people.findIndex((person) => person.id === id) % TINTS.length],
       tasks: tasks.filter(
         (task) =>
@@ -358,8 +360,8 @@ class FamilyTasksWall extends HTMLElement {
       <div class="rooms">${[{ id: "", name: "Every room", count: open.length }, ...rooms].map(chip).join("")}</div>
       <div class="people">${this.#columns()
         .map(
-          ({ id, name, tint, tasks }) => `<section aria-label="${escape(name)}">
-          <h2 style="background:${tint}">${escape(name)}
+          ({ id, name, picture, tint, tasks }) => `<section aria-label="${escape(name)}">
+          <h2 style="background:${tint}">${picture ? `<img src="${escape(picture)}" alt="">` : ""}${escape(name)}
             <span>${tasks.filter((task) => !this.#isTicked(task, id)).length}</span></h2>
           <ul>${tasks.map((task) => this.#row(task, id)).join("") || `<li class="empty">Nothing to do</li>`}</ul>
         </section>`,

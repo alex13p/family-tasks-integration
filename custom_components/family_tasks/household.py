@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -79,6 +80,13 @@ def async_household(hass: HomeAssistant) -> Household:
     return entries[0].runtime_data
 
 
+def _picture(url: str | None) -> dict[str, str] | None:
+    """Return a person's picture, if this Home Assistant holds it. A new one has a new ID."""
+    if not url or not url.startswith(("/api/image/serve/", "/local/")):
+        return None
+    return {"id": hashlib.sha256(url.encode()).hexdigest()[:32], "url": url}
+
+
 @callback
 def async_people(hass: HomeAssistant) -> list[dict[str, Any]]:
     """Return the people in Home Assistant. A person does not need a login."""
@@ -88,6 +96,7 @@ def async_people(hass: HomeAssistant) -> list[dict[str, Any]]:
             "entity_id": state.entity_id,
             "name": state.name,
             "user_id": state.attributes.get("user_id"),
+            "picture": _picture(state.attributes.get("entity_picture")),
         }
         for state in hass.states.async_all("person")
         if state.attributes.get("id")
