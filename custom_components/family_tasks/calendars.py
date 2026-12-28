@@ -10,6 +10,7 @@ hidden ID is what it is followed by.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
@@ -24,7 +25,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dis
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
-from .calendar_rules import Entry, Place, change_to_task, cleared, read_mark, wanted
+from .calendar_rules import Entry, Place, change_to_task, cleared, new_task, read_mark, wanted
 from .engine import Actor
 from .fields import InvalidOperation
 
@@ -42,6 +43,8 @@ _PAST, _FUTURE = timedelta(days=400), timedelta(days=3700)
 _GONE_AFTER, _LOST_AFTER = timedelta(minutes=4), timedelta(minutes=40)
 # If this many entries all vanish at once, the calendar is more likely to be at fault.
 _SUSPICIOUS = 4
+# This many entries that are not tasks yet mean that it is a calendar for something else.
+_TOO_MANY = 20
 _GOOGLE_OWN = "@group.calendar.google.com"
 _ACTOR = Actor(None, "calendar", admin=True)
 _NOTE = "From Family Tasks. Keep the next line, so that changes here reach the task."
@@ -119,6 +122,11 @@ def _moment(text: str) -> date | datetime:
     return date.fromisoformat(text)
 
 
+def _task_id(calendar: str, uid: str) -> str:
+    """Return the same ID each time, so that one entry never becomes two tasks."""
+    return "calendar-" + hashlib.sha256(f"{calendar} {uid}".encode()).hexdigest()[:32]
+
+
 @callback
 def _async_entity(hass: HomeAssistant, entity_id: str) -> CalendarEntity | None:
     component = hass.data.get(DATA_COMPONENT)
@@ -155,6 +163,7 @@ class Calendars:
         self._lock = asyncio.Lock()
         self._records: dict[Place, _Record] = {}
         self._told: set[str] = set()
+        self._too_full: set[str] = set()
         self._stopped = False
 
     @callback
@@ -226,6 +235,7 @@ class Calendars:
             shelves = await self._async_read(names)
             self._find_new(shelves)
             await self._async_take_in(shelves, chosen)
+            await self._async_add_tasks(shelves, chosen)
             if await self._async_write(shelves, chosen):
                 self._find_new(await self._async_read(names))
             await self._save_records()
@@ -309,6 +319,58 @@ class Calendars:
                 record.seen = now
             else:
                 record.uid = ""
+
+    async def _async_add_tasks(self, shelves: dict[str, _Shelf], chosen: dict[str, str]) -> None:
+        """Turn what somebody typed into a task calendar into tasks that need details."""
+        tasks, wants = await self._async_wanted(chosen)
+        known = {uid for r in self._records.values() for uid in (r.uid, *r.old)}
+        today = dt_util.now().date().isoformat()
+        for name in sorted({*chosen.values()} & shelves.keys()):
+            typed = [
+                (uid, event)
+                for uid, event in shelves[name].events.items()
+                if uid not in known
+                and not read_mark(event.description)
+                # A repeating entry stays only in the calendar, and so does the past.
+                and not (event.rrule or event.recurrence_id)
+                and _text(event.end) > today
+            ]
+            new = [(uid, event) for uid, event in typed if _task_id(name, uid) not in tasks]
+            if len(new) > _TOO_MANY:
+                if name not in self._too_full:
+                    _LOGGER.warning("%s holds too much to be a task calendar", name)
+                    self._too_full.add(name)
+                continue
+            self._too_full.discard(name)
+            people = sorted(person for person, calendar in chosen.items() if calendar == name)
+            for uid, event in typed:
+                task_id, entry = _task_id(name, uid), shelves[name].entry(uid)
+                part, fields = new_task(entry, event.description, event.location)
+                if task_id not in tasks:
+                    await self._async_create(people, task_id, fields)
+                    tasks, wants = await self._async_wanted(chosen)
+                # The entry stays as it was typed, and is followed from now on.
+                place = Place(name, task_id, part)
+                if place in wants and place not in self._records:
+                    self._records[place] = _Record(uid=uid, wrote=wants[place], seen=entry)
+                    await self._save_records()
+
+    async def _async_create(self, people: list[str], task_id: str, fields: dict[str, Any]) -> None:
+        """Add a task, as the person whose calendar it is."""
+        users = {one["id"]: one["user_id"] for one in self._household.async_people()}
+        actor = Actor(None, "calendar")
+        if len(people) == 1:
+            actor = Actor(users.get(people[0]), "calendar", person=people[0])
+        operation = {
+            "op_id": str(uuid4()),
+            "type": "create",
+            "task_id": task_id,
+            "fields": {**fields, "assignees": people},
+        }
+        try:
+            await self._household.async_apply(actor, operation)
+        except InvalidOperation as err:
+            _LOGGER.warning("A calendar entry could not become a task: %s", err)
 
     def _failing(self, shelves: dict[str, _Shelf]) -> set[str]:
         """Return the calendars that lost everything at once. Nothing there counts as deleted."""

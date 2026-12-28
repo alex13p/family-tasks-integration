@@ -7,6 +7,7 @@ entry can be told apart, and the task wins if both changed.
 
 from __future__ import annotations
 
+import html
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
@@ -19,6 +20,8 @@ from .dates import day_of
 DUE, PLAN = "due", "plan"
 _DUE_TITLE = "Due: "
 _PRIVATE = "Private task"
+_UNNAMED = "Calendar entry"
+_LONGEST_TITLE, _LONGEST_NOTES = 200, 5000
 _DAY = len("2026-12-28")
 _TIME = "%Y-%m-%dT%H:%M"
 _DUE_LASTS, _PLAN_LASTS = timedelta(minutes=30), timedelta(hours=1)
@@ -152,6 +155,32 @@ def _planned_end(fields: Mapping[str, Any], before: Entry, now: Entry) -> str:
         return ""
     same = now.all_day == before.all_day and _length(now) == _length(before)
     return "" if same and not fields["planned_end"] else last
+
+
+def new_task(entry: Entry, notes: str | None, place: str | None) -> tuple[str, dict[str, Any]]:
+    """Return the part and the fields of a task for an entry that somebody typed in."""
+    title = entry.title.strip()
+    part = DUE if re.match(r"due:", title, flags=re.IGNORECASE) else PLAN
+    if part == DUE:
+        title = title[len("due:") :].strip()
+        dates = {"due": entry.start}
+    else:
+        last = _shift(entry.end, -timedelta(days=1)) if entry.all_day else entry.end
+        dates = {"planned_start": entry.start, "planned_end": last if last > entry.start else ""}
+    # Google keeps what is typed on its website as HTML.
+    text = re.sub(r"<br\s*/?>|</p>|</li>", "\n", notes or "")
+    text = html.unescape(re.sub(r"</?[a-zA-Z][^>]*>", "", text)).strip()
+    lines = [text] if text else []
+    if place:
+        lines.append(f"Where: {place}")
+    fields = {
+        "title": (title or _UNNAMED)[:_LONGEST_TITLE],
+        "description": "\n".join(lines)[:_LONGEST_NOTES],
+        # Still to be filled in.
+        "rough": True,
+        **dates,
+    }
+    return part, fields
 
 
 def cleared(part: str) -> dict[str, str]:
