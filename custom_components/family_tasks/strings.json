@@ -1,0 +1,592 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Family Tasks",
+        "description": "Add Family Tasks to this Home Assistant?"
+      }
+    }
+  },
+  "services": {
+    "list_tasks": {
+      "name": "List tasks",
+      "description": "Lists the tasks the caller is allowed to see.",
+      "fields": {
+        "status": {
+          "name": "Status",
+          "description": "Which tasks to list."
+        },
+        "assignee": {
+          "name": "Assigned to",
+          "description": "Only this person's tasks."
+        },
+        "area": {
+          "name": "Room",
+          "description": "The room it belongs to, by name or ID."
+        },
+        "project": {
+          "name": "Project",
+          "description": "Only tasks in this project."
+        },
+        "asset": {
+          "name": "Asset",
+          "description": "Only tasks about this asset, by name or ID."
+        },
+        "asset_type": {
+          "name": "Asset type",
+          "description": "Only tasks about assets of this type, such as Switches."
+        },
+        "search": {
+          "name": "Search",
+          "description": "Only tasks with this text in the title or description."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "get_task": {
+      "name": "Get task",
+      "description": "Returns one task in full, with its history.",
+      "fields": {
+        "task_id": {
+          "name": "Task ID",
+          "description": "From the list tasks action."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "add_task": {
+      "name": "Add task",
+      "description": "Adds a task. AI assistants must only use this when a person asks for the task.",
+      "fields": {
+        "title": {
+          "name": "Title",
+          "description": "What needs doing."
+        },
+        "description": {
+          "name": "Description",
+          "description": "Any notes."
+        },
+        "assignees": {
+          "name": "Assigned to",
+          "description": "People, by name or entity. Without anyone, the app asks who should do it."
+        },
+        "anyone": {
+          "name": "Anyone can do it",
+          "description": "Shows the task in everybody's list, when it is assigned to nobody."
+        },
+        "everyone": {
+          "name": "Everyone must do it",
+          "description": "With several people, the task is only done once each of them has ticked it."
+        },
+        "private": {
+          "name": "Private",
+          "description": "Only the creator, the people assigned and administrators can see it."
+        },
+        "area": {
+          "name": "Room",
+          "description": "The room it belongs to, by name or ID."
+        },
+        "project": {
+          "name": "Project",
+          "description": "The project it is part of, by name. A new name starts a new project."
+        },
+        "assets": {
+          "name": "Assets",
+          "description": "The assets it is about, by name or ID. If two share a name, the room decides."
+        },
+        "priority": {
+          "name": "Priority",
+          "description": "How important it is."
+        },
+        "effort": {
+          "name": "Effort",
+          "description": "How big a job it is."
+        },
+        "due": {
+          "name": "Due",
+          "description": "The latest date, or date and time. Leave out if it just needs doing at some point."
+        },
+        "planned_start": {
+          "name": "Planned start",
+          "description": "When you plan to do it: a date, or a date and time."
+        },
+        "planned_end": {
+          "name": "Planned end",
+          "description": "The end of the planned period. Needs a planned start."
+        },
+        "repeat_every": {
+          "name": "Repeat every",
+          "description": "How many days, weeks, months or years apart. 0 stops it repeating."
+        },
+        "repeat_unit": {
+          "name": "Repeat unit",
+          "description": "Days, weeks, months or years."
+        },
+        "repeat_mode": {
+          "name": "Repeat from",
+          "description": "Whether the next date follows the schedule, or counts from when it was done."
+        },
+        "subtasks": {
+          "name": "Subtasks",
+          "description": "Steps to add to the task."
+        },
+        "links": {
+          "name": "Links",
+          "description": "Web addresses to add to the task."
+        },
+        "request_id": {
+          "name": "Request ID",
+          "description": "Repeating a call with the same ID never adds a second task."
+        },
+        "contact": {
+          "name": "Contact",
+          "description": "The tradesperson who does it, by name or ID."
+        },
+        "waiting": {
+          "name": "Waiting on",
+          "description": "What it is held up by."
+        },
+        "waiting_on": {
+          "name": "Waiting on, details",
+          "description": "Such as which part, or when they are coming."
+        },
+        "someday": {
+          "name": "Someday",
+          "description": "Keep it as an idea, away from the real jobs."
+        },
+        "dry": {
+          "name": "Needs dry weather",
+          "description": "Only worth doing when it is dry outside."
+        },
+        "parts": {
+          "name": "Parts",
+          "description": "Things to buy for it."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "update_task": {
+      "name": "Update task",
+      "description": "Changes only the details that are given. Subtasks and links are added to those already there.",
+      "fields": {
+        "task_id": {
+          "name": "Task ID",
+          "description": "From the list tasks action."
+        },
+        "title": {
+          "name": "Title",
+          "description": "What needs doing."
+        },
+        "description": {
+          "name": "Description",
+          "description": "Any notes."
+        },
+        "assignees": {
+          "name": "Assigned to",
+          "description": "People, by name or entity. Without anyone, the app asks who should do it."
+        },
+        "anyone": {
+          "name": "Anyone can do it",
+          "description": "Shows the task in everybody's list, when it is assigned to nobody."
+        },
+        "everyone": {
+          "name": "Everyone must do it",
+          "description": "With several people, the task is only done once each of them has ticked it."
+        },
+        "private": {
+          "name": "Private",
+          "description": "Only the creator, the people assigned and administrators can see it."
+        },
+        "area": {
+          "name": "Room",
+          "description": "The room it belongs to, by name or ID."
+        },
+        "project": {
+          "name": "Project",
+          "description": "The project it is part of, by name. A new name starts a new project."
+        },
+        "assets": {
+          "name": "Assets",
+          "description": "The assets it is about, by name or ID. If two share a name, the room decides."
+        },
+        "priority": {
+          "name": "Priority",
+          "description": "How important it is."
+        },
+        "effort": {
+          "name": "Effort",
+          "description": "How big a job it is."
+        },
+        "due": {
+          "name": "Due",
+          "description": "The latest date, or date and time. Leave out if it just needs doing at some point."
+        },
+        "planned_start": {
+          "name": "Planned start",
+          "description": "When you plan to do it: a date, or a date and time."
+        },
+        "planned_end": {
+          "name": "Planned end",
+          "description": "The end of the planned period. Needs a planned start."
+        },
+        "repeat_every": {
+          "name": "Repeat every",
+          "description": "How many days, weeks, months or years apart. 0 stops it repeating."
+        },
+        "repeat_unit": {
+          "name": "Repeat unit",
+          "description": "Days, weeks, months or years."
+        },
+        "repeat_mode": {
+          "name": "Repeat from",
+          "description": "Whether the next date follows the schedule, or counts from when it was done."
+        },
+        "subtasks": {
+          "name": "Subtasks",
+          "description": "Steps to add to the task."
+        },
+        "links": {
+          "name": "Links",
+          "description": "Web addresses to add to the task."
+        },
+        "last_seen_change": {
+          "name": "Last seen change",
+          "description": "The task's last_change when you read it. If someone has changed the same detail since, nothing is saved."
+        },
+        "contact": {
+          "name": "Contact",
+          "description": "The tradesperson who does it, by name or ID."
+        },
+        "waiting": {
+          "name": "Waiting on",
+          "description": "What it is held up by."
+        },
+        "waiting_on": {
+          "name": "Waiting on, details",
+          "description": "Such as which part, or when they are coming."
+        },
+        "someday": {
+          "name": "Someday",
+          "description": "Keep it as an idea, away from the real jobs."
+        },
+        "dry": {
+          "name": "Needs dry weather",
+          "description": "Only worth doing when it is dry outside."
+        },
+        "parts": {
+          "name": "Parts",
+          "description": "Things to buy for it."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "set_subtask": {
+      "name": "Tick subtask",
+      "description": "Ticks or unticks one subtask.",
+      "fields": {
+        "task_id": {
+          "name": "Task ID",
+          "description": "From the list tasks action."
+        },
+        "subtask_id": {
+          "name": "Subtask ID",
+          "description": "From the get task action."
+        },
+        "done": {
+          "name": "Done",
+          "description": "Turn off to untick it."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "complete_task": {
+      "name": "Complete task",
+      "description": "Ticks a task. A repeating task moves on to its next date.",
+      "fields": {
+        "task_id": {
+          "name": "Task ID",
+          "description": "From the list tasks action."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Who did it. Leave out if it is the person signed in."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "reopen_task": {
+      "name": "Reopen task",
+      "description": "Undoes the latest tick.",
+      "fields": {
+        "task_id": {
+          "name": "Task ID",
+          "description": "From the list tasks action."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Who did it. Leave out if it is the person signed in."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "delete_task": {
+      "name": "Delete task",
+      "description": "Hides a task. It is kept, and can be restored.",
+      "fields": {
+        "task_id": {
+          "name": "Task ID",
+          "description": "From the list tasks action."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "restore_task": {
+      "name": "Restore task",
+      "description": "Brings back a deleted task.",
+      "fields": {
+        "task_id": {
+          "name": "Task ID",
+          "description": "From the list tasks action."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "list_projects": {
+      "name": "List projects",
+      "description": "Lists the projects the caller is allowed to see, with how many tasks are left. Change a project with the update task action.",
+      "fields": {
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "add_project": {
+      "name": "Add project",
+      "description": "Starts a project, which groups tasks. AI assistants must only use this when a person asks for the project.",
+      "fields": {
+        "title": {
+          "name": "Name",
+          "description": "What the project is called."
+        },
+        "description": {
+          "name": "Description",
+          "description": "Any notes."
+        },
+        "due": {
+          "name": "Due",
+          "description": "The latest date, or date and time. Leave out if it just needs doing at some point."
+        },
+        "private": {
+          "name": "Private",
+          "description": "Only the creator, the people assigned and administrators can see it."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "list_assets": {
+      "name": "List assets",
+      "description": "Lists the assets, such as the boiler or a carpet, with their maintenance.",
+      "fields": {
+        "search": {
+          "name": "Search",
+          "description": "Only assets with this in their name."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "get_asset": {
+      "name": "Get asset",
+      "description": "Returns an asset, when it was last done and is next due, its open tasks, and everything ever done to it, newest first.",
+      "fields": {
+        "asset": {
+          "name": "Asset",
+          "description": "The asset, by name or ID."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "add_asset": {
+      "name": "Add asset",
+      "description": "Adds something in the house that tasks can be about. AI assistants must only use this when a person asks for it.",
+      "fields": {
+        "title": {
+          "name": "Name",
+          "description": "What it is called."
+        },
+        "asset_type": {
+          "name": "Type",
+          "description": "What kind of thing it is, such as Switches."
+        },
+        "area": {
+          "name": "Room",
+          "description": "The room it belongs to, by name or ID."
+        },
+        "description": {
+          "name": "Description",
+          "description": "Any notes."
+        },
+        "contact": {
+          "name": "Contact",
+          "description": "The tradesperson who looks after it."
+        },
+        "warranty": {
+          "name": "Warranty ends",
+          "description": "The last day of its warranty."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "list_contacts": {
+      "name": "List contacts",
+      "description": "Lists tradespeople and how to reach them.",
+      "fields": {
+        "search": {
+          "name": "Search",
+          "description": "Only those with this in their name or notes."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "list_handbook": {
+      "name": "List handbook",
+      "description": "Lists the house handbook, such as where the stopcock is.",
+      "fields": {
+        "search": {
+          "name": "Search",
+          "description": "Only those with this in their name or notes."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "list_parts": {
+      "name": "List parts",
+      "description": "Lists what is still to be bought for open tasks.",
+      "fields": {
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "add_contact": {
+      "name": "Add contact",
+      "description": "Adds a tradesperson. AI assistants must only use this when a person asks for it.",
+      "fields": {
+        "title": {
+          "name": "Name",
+          "description": "Who it is."
+        },
+        "trade": {
+          "name": "Trade",
+          "description": "What they do, such as plumber."
+        },
+        "phone": {
+          "name": "Phone",
+          "description": "Their number."
+        },
+        "email": {
+          "name": "Email",
+          "description": "Their address."
+        },
+        "description": {
+          "name": "Notes",
+          "description": "Anything else."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "add_note": {
+      "name": "Add to handbook",
+      "description": "Adds a page to the house handbook. AI assistants must only use this when a person asks for it.",
+      "fields": {
+        "title": {
+          "name": "Title",
+          "description": "What it is about."
+        },
+        "description": {
+          "name": "Text",
+          "description": "What to know."
+        },
+        "area": {
+          "name": "Room",
+          "description": "The room it belongs to, by name or ID."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    },
+    "add_comment": {
+      "name": "Add comment",
+      "description": "Adds a comment to a task. AI assistants must only use this when a person asks for it.",
+      "fields": {
+        "task_id": {
+          "name": "Task ID",
+          "description": "From the list tasks action."
+        },
+        "text": {
+          "name": "Text",
+          "description": "The comment."
+        },
+        "mentions": {
+          "name": "Mentions",
+          "description": "People to alert, by name or ID."
+        },
+        "source": {
+          "name": "Source",
+          "description": "What is making the change, for the task's history."
+        }
+      }
+    }
+  }
+}

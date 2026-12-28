@@ -1,0 +1,575 @@
+# The actions, as shown in Home Assistant. Names and descriptions are in strings.json.
+list_tasks:
+  fields:
+    status:
+      selector:
+        select:
+          options:
+            - open
+            - done
+            - deleted
+            - all
+    assignee:
+      selector:
+        entity:
+          domain: person
+    area:
+      selector:
+        area:
+    project:
+      selector:
+        text:
+    asset:
+      selector:
+        text:
+    asset_type:
+      selector:
+        text:
+    search:
+      selector:
+        text:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+get_task:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+add_task:
+  fields:
+    title:
+      required: true
+      selector:
+        text:
+    description:
+      selector:
+        text:
+          multiline: true
+    assignees:
+      selector:
+        entity:
+          domain: person
+          multiple: true
+    anyone:
+      selector:
+        boolean:
+    everyone:
+      selector:
+        boolean:
+    private:
+      selector:
+        boolean:
+    area:
+      selector:
+        area:
+    project:
+      selector:
+        text:
+    assets:
+      selector:
+        text:
+          multiple: true
+    priority:
+      selector:
+        select:
+          options:
+            - low
+            - normal
+            - high
+    effort:
+      selector:
+        select:
+          options:
+            - small
+            - medium
+            - large
+    due:
+      selector:
+        text:
+    planned_start:
+      selector:
+        text:
+    planned_end:
+      selector:
+        text:
+    repeat_every:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    repeat_unit:
+      selector:
+        select:
+          options:
+            - day
+            - week
+            - month
+            - year
+    repeat_mode:
+      selector:
+        select:
+          options:
+            - schedule
+            - from_done
+    subtasks:
+      selector:
+        text:
+          multiple: true
+    links:
+      selector:
+        text:
+          multiple: true
+          type: url
+    request_id:
+      selector:
+        text:
+    contact:
+      selector:
+        text:
+    waiting:
+      selector:
+        select:
+          options:
+            - part
+            - trade
+    waiting_on:
+      selector:
+        text:
+    someday:
+      selector:
+        boolean:
+    dry:
+      selector:
+        boolean:
+    parts:
+      selector:
+        object:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+update_task:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+    title:
+      selector:
+        text:
+    description:
+      selector:
+        text:
+          multiline: true
+    assignees:
+      selector:
+        entity:
+          domain: person
+          multiple: true
+    anyone:
+      selector:
+        boolean:
+    everyone:
+      selector:
+        boolean:
+    private:
+      selector:
+        boolean:
+    area:
+      selector:
+        area:
+    project:
+      selector:
+        text:
+    assets:
+      selector:
+        text:
+          multiple: true
+    priority:
+      selector:
+        select:
+          options:
+            - low
+            - normal
+            - high
+    effort:
+      selector:
+        select:
+          options:
+            - small
+            - medium
+            - large
+    due:
+      selector:
+        text:
+    planned_start:
+      selector:
+        text:
+    planned_end:
+      selector:
+        text:
+    repeat_every:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    repeat_unit:
+      selector:
+        select:
+          options:
+            - day
+            - week
+            - month
+            - year
+    repeat_mode:
+      selector:
+        select:
+          options:
+            - schedule
+            - from_done
+    subtasks:
+      selector:
+        text:
+          multiple: true
+    links:
+      selector:
+        text:
+          multiple: true
+          type: url
+    last_seen_change:
+      selector:
+        number:
+          min: 0
+          mode: box
+    contact:
+      selector:
+        text:
+    waiting:
+      selector:
+        select:
+          options:
+            - part
+            - trade
+    waiting_on:
+      selector:
+        text:
+    someday:
+      selector:
+        boolean:
+    dry:
+      selector:
+        boolean:
+    parts:
+      selector:
+        object:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+set_subtask:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+    subtask_id:
+      required: true
+      selector:
+        text:
+    done:
+      selector:
+        boolean:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+complete_task:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+    person:
+      selector:
+        entity:
+          domain: person
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+reopen_task:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+    person:
+      selector:
+        entity:
+          domain: person
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+delete_task:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+restore_task:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+list_projects:
+  fields:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+add_project:
+  fields:
+    title:
+      required: true
+      selector:
+        text:
+    description:
+      selector:
+        text:
+          multiline: true
+    due:
+      selector:
+        datetime:
+    private:
+      selector:
+        boolean:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+list_assets:
+  fields:
+    search:
+      selector:
+        text:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+get_asset:
+  fields:
+    asset:
+      required: true
+      selector:
+        text:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+add_asset:
+  fields:
+    title:
+      required: true
+      selector:
+        text:
+    asset_type:
+      selector:
+        text:
+    area:
+      selector:
+        area:
+    description:
+      selector:
+        text:
+          multiline: true
+    contact:
+      selector:
+        text:
+    warranty:
+      selector:
+        date:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+list_contacts:
+  fields:
+    search:
+      selector:
+        text:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+list_handbook:
+  fields:
+    search:
+      selector:
+        text:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+list_parts:
+  fields:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+add_contact:
+  fields:
+    title:
+      required: true
+      selector:
+        text:
+    trade:
+      selector:
+        text:
+    phone:
+      selector:
+        text:
+    email:
+      selector:
+        text:
+    description:
+      selector:
+        text:
+          multiline: true
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+add_note:
+  fields:
+    title:
+      required: true
+      selector:
+        text:
+    description:
+      selector:
+        text:
+          multiline: true
+    area:
+      selector:
+        area:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action
+add_comment:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+    text:
+      required: true
+      selector:
+        text:
+          multiline: true
+    mentions:
+      selector:
+        text:
+    source:
+      selector:
+        select:
+          options:
+            - claude
+            - automation
+            - dashboard
+            - action

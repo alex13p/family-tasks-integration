@@ -1,0 +1,22 @@
+{
+  "domain": "family_tasks",
+  "name": "Family Tasks",
+  "codeowners": [],
+  "config_flow": true,
+  "after_dependencies": [
+    "ai_task",
+    "frontend",
+    "mobile_app",
+    "weather"
+  ],
+  "dependencies": [
+    "http",
+    "person",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/alex13p/family-tasks-integration",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "single_config_entry": true,
+  "version": "0.4.0"
+}
